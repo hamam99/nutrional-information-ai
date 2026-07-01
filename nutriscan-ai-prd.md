@@ -115,12 +115,12 @@ Health-conscious consumers, parents buying for children, people managing chronic
 
 ### Epic 1: Label Capture & Extraction
 
-| ID    | As a… | I want to…                         | So that…                                                                           | Priority |
-| ----- | ----- | ---------------------------------- | ---------------------------------------------------------------------------------- | -------- |
-| US-01 | user  | photograph a product label         | I can quickly capture nutrition facts and ingredients for analysis                 | P0       |
-| US-02 | user  | review and edit extracted label data | I can correct OCR mistakes before AI analysis                                     | P0       |
-| US-03 | user  | take multiple photos per product   | I can capture both nutrition facts and ingredients even if they are on different sides | P1   |
-| US-04 | user  | search for a product by name       | I can look up items I don't have physically                                        | P2       |
+| ID    | As a… | I want to…                           | So that…                                                                               | Priority |
+| ----- | ----- | ------------------------------------ | -------------------------------------------------------------------------------------- | -------- |
+| US-01 | user  | photograph a product label           | I can quickly capture nutrition facts and ingredients for analysis                     | P0       |
+| US-02 | user  | review and edit extracted label data | I can correct OCR mistakes before AI analysis                                          | P0       |
+| US-03 | user  | take multiple photos per product     | I can capture both nutrition facts and ingredients even if they are on different sides | P1       |
+| US-04 | user  | search for a product by name         | I can look up items I don't have physically                                            | P2       |
 
 ### Epic 2: AI Analysis & Advice
 
@@ -563,10 +563,10 @@ All endpoints are Supabase Edge Functions (Deno + TypeScript).
 
 ### Products
 
-| Method | Endpoint                                 | Description                           | Auth     |
-| ------ | ---------------------------------------- | ------------------------------------- | -------- |
-| `GET`  | `/rest/v1/products?name=ilike.{query}`   | Search products by name               | Optional |
-| `POST` | `/functions/v1/products/submit`          | Submit a new user-contributed product | Required |
+| Method | Endpoint                               | Description                           | Auth     |
+| ------ | -------------------------------------- | ------------------------------------- | -------- |
+| `GET`  | `/rest/v1/products?name=ilike.{query}` | Search products by name               | Optional |
+| `POST` | `/functions/v1/products/submit`        | Submit a new user-contributed product | Required |
 
 ### User & Profile
 
@@ -631,30 +631,42 @@ App Launch
 
 ## 14. Milestones & Timeline
 
-**Total estimated duration: 19 weeks (~5 months)**
+### Milestone 1 — Scan Composition + Explain It
 
-| Milestone                     | Deliverables                                                                                               | Duration | End Week |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- | -------- |
-| **M1 — Foundation**           | Project setup, Supabase schema, auth flows, navigation shell, design system                                | 3 weeks  | W3       |
-| **M2 — Scanning Core**        | Photo capture UX, image upload/storage, label capture guidance, multi-photo handling                        | 3 weeks  | W6       |
-| **M3 — OCR Engine**           | Camera OCR for nutrition label + ingredients panel, data parsing, manual correction UI                     | 3 weeks  | W9       |
-| **M4 — AI Engine**            | Supabase Edge Functions, Claude API integration, health score + ingredient analysis, AI response rendering | 4 weeks  | W13      |
-| **M5 — Personalization**      | User profile module, personalized AI advice, dietary/condition filtering                                   | 2 weeks  | W15      |
-| **M6 — History & Favourites** | Scan history, favourites, offline caching, sync                                                            | 2 weeks  | W17      |
-| **M7 — QA & Polish**          | End-to-end testing, performance optimization, accessibility audit, App Store / Play Store submission prep  | 2 weeks  | W19      |
+- Photo capture flow supports 1+ photos per product (nutrition facts + ingredients).
+- OCR extracts nutrition fields + ingredients raw text, with a review/edit step before analysis.
+- AI generates: health score, overall summary, ingredient explanations, flagged ingredients.
+- Error handling: retake guidance, “can’t read label” state, partial results supported (e.g., ingredients only).
+- Definition of done: a user can capture a label photo and receive a complete explanation on the Analysis screen.
+
+### Milestone 2 — Save to History
+
+- Every successful analysis creates a scan history entry (product name/brand if available, thumbnail, health score, timestamp, AI summary).
+- History screen lists scans in reverse chronological order and opens a scan detail view.
+- Offline-first behavior: previously saved scans remain viewable without internet.
+- Basic management: delete an entry and clear history.
+- Definition of done: a user can revisit any past scan and see the same analysis without re-scanning.
+
+### Milestone 3 — Personalized Explanations (Profile + Health Conditions)
+
+- Profile setup/edit supports dietary preferences, health conditions, and health goal.
+- AI prompt includes profile context and produces a dedicated “For You” section.
+- Warnings adapt to conditions (e.g., diabetes → added sugar; hypertension → sodium) and preferences (e.g., vegan → gelatin/dairy flags).
+- Privacy + safety: clear medical disclaimer; no diagnosis; profile used only to tailor explanations.
+- Definition of done: changing the profile changes the explanation output for the same scanned product.
 
 ---
 
 ## 15. Risks & Mitigations
 
-| Risk                                                | Likelihood | Impact    | Mitigation                                                                                                                         |
-| --------------------------------------------------- | ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| OCR accuracy too low for complex labels             | Medium     | High      | On-device ML Kit as fallback; manual correction flow; user feedback loop                                                           |
-| Low-quality or incomplete photos (blurry, glare, cropped text) | High | High | Capture guidance; multi-photo flow; retake prompt; manual correction                                                                |
-| AI hallucination on ingredient explanations         | Medium     | High      | Curated `ingredient_flags` table as source-of-truth; prompt includes strictness instructions; user can flag incorrect AI responses |
-| High Claude API costs at scale                      | Medium     | Medium    | Cache AI responses per product+profile_hash; batch similar requests; optimize prompt token count                                   |
-| Medical liability for health condition advice       | Low        | Very High | Prominent medical disclaimer; AI instructed to never diagnose; no specific dosage or treatment advice                              |
-| User data privacy (health conditions are sensitive) | Low        | High      | Supabase RLS; health conditions stored encrypted; GDPR/PDPA compliance; no selling of user data                                    |
+| Risk                                                           | Likelihood | Impact    | Mitigation                                                                                                                         |
+| -------------------------------------------------------------- | ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| OCR accuracy too low for complex labels                        | Medium     | High      | On-device ML Kit as fallback; manual correction flow; user feedback loop                                                           |
+| Low-quality or incomplete photos (blurry, glare, cropped text) | High       | High      | Capture guidance; multi-photo flow; retake prompt; manual correction                                                               |
+| AI hallucination on ingredient explanations                    | Medium     | High      | Curated `ingredient_flags` table as source-of-truth; prompt includes strictness instructions; user can flag incorrect AI responses |
+| High Claude API costs at scale                                 | Medium     | Medium    | Cache AI responses per product+profile_hash; batch similar requests; optimize prompt token count                                   |
+| Medical liability for health condition advice                  | Low        | Very High | Prominent medical disclaimer; AI instructed to never diagnose; no specific dosage or treatment advice                              |
+| User data privacy (health conditions are sensitive)            | Low        | High      | Supabase RLS; health conditions stored encrypted; GDPR/PDPA compliance; no selling of user data                                    |
 
 ---
 
