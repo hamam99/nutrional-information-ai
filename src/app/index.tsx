@@ -1,37 +1,22 @@
-import * as Device from "expo-device";
-import { Platform, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { StyleSheet, View } from "react-native";
 
+import Container from "@/components/Container";
 import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 
-function getDevMenuHint() {
-  if (Platform.OS === "web") {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === "android" ? "cmd+m (or ctrl+m)" : "cmd+d";
+export default function ScannerScreen() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedText>SCANNER</ThemedText>
-      </SafeAreaView>
-    </ThemedView>
+    <Container>
+      <View className="gap-4">
+        <ThemedText className="font-archivoBold  text-center text-3xl">
+          {`SCAN TO\nUNDERSTAND`}
+        </ThemedText>
+        <View className="w-full h-[2px] bg-black" />
+        <ThemedText className="font-archivoRegular text-custom_charcoal text-xs text-center">
+          ALIGN BARCODE OR INGREDIENT LABEL WITHIN FRAME
+        </ThemedText>
+      </View>
+    </Container>
   );
 }
 
@@ -43,11 +28,14 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: "center",
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    // paddingHorizontal: Spacing.four,
+    // alignItems: "center",
+    // gap: Spacing.three,
+    // paddingBottom: BottomTabInset + Spacing.three,
+    // maxWidth: MaxContentWidth,
+    // justifyContent: "center",
+    alignContent: "center",
+    padding: 24,
   },
   heroSection: {
     alignItems: "center",
