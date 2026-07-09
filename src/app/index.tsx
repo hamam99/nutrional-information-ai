@@ -1,6 +1,5 @@
 import { StyleSheet, View } from "react-native";
 
-// import Container from "@/components/Container";
 import Container from "@/components/Container";
 import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";

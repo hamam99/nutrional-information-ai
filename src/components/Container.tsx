@@ -9,11 +9,9 @@ type Props = {
 };
 const Container = ({ children, className }: Props) => {
   return (
-    <ThemedView className={`flex-1 w-full h-full ${className}`}>
-      <SafeAreaView className={clsx("flex-1 w-full h-full", className)}>
-        {children}
-      </SafeAreaView>
-    </ThemedView>
+    <SafeAreaView className={clsx("flex-1 w-full h-full", className)}>
+      <ThemedView className={`flex-1 w-full h-full`}>{children}</ThemedView>
+    </SafeAreaView>
   );
 };
 
