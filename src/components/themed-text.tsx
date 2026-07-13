@@ -38,7 +38,7 @@ export function ThemedText({
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? "text"] },
+        // { color: theme[themeColor ?? "text"] },
         // shouldUseDefaultFontFamily && { fontFamily },
         // type === "default" && styles.default,
         // type === "title" && styles.title,
