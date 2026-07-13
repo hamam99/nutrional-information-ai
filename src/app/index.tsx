@@ -1,9 +1,10 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import Container from "@/components/Container";
 import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";
 
+import ThemeButton from "@/components/ThemeButton";
 import {
   launchCameraAsync,
   launchImageLibraryAsync,
@@ -71,7 +72,7 @@ export default function ScannerScreen() {
   };
 
   return (
-    <Container className="px-5">
+    <Container className="px-5 flex-1">
       <View className="gap-4">
         <ThemedText className="font-archivoBold  text-center text-3xl">
           {`SCAN TO\nUNDERSTAND`}
@@ -82,16 +83,18 @@ export default function ScannerScreen() {
         </ThemedText>
       </View>
 
-      <View>
-        <TouchableOpacity
+      <View className="gap-10 flex-1 justify-center">
+        <ThemeButton
+          onPress={onTakePicture}
+          label="Open Camera"
+          classNameContainer="bg-custom_accent"
+        />
+
+        <ThemeButton
           onPress={onPickGallery}
-          className="bg-custom_accent h-[66px] w-full justify-center align-middle border-[4px] border-black "
-        >
-          <View className="absolute bottom-[-4px] w-full h-[6px] bg-red-800 " />
-          <ThemedText className="font-archivoBold text-custom_charcoal text-center text-2xl">
-            SCAN
-          </ThemedText>
-        </TouchableOpacity>
+          label="Open Gallery"
+          classNameContainer="bg-custom_accent"
+        />
       </View>
     </Container>
   );
@@ -105,12 +108,6 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    // paddingHorizontal: Spacing.four,
-    // alignItems: "center",
-    // gap: Spacing.three,
-    // paddingBottom: BottomTabInset + Spacing.three,
-    // maxWidth: MaxContentWidth,
-    // justifyContent: "center",
     alignContent: "center",
     padding: 24,
   },
