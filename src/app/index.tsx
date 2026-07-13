@@ -93,7 +93,7 @@ export default function ScannerScreen() {
         <ThemeButton
           onPress={onPickGallery}
           label="Open Gallery"
-          classNameContainer="bg-custom_accent"
+          classNameContainer="bg-white "
         />
       </View>
     </Container>
