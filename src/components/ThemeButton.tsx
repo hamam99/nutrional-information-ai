@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import { Image } from "expo-image";
 import { TouchableOpacity, View } from "react-native";
 import { ThemedText } from "./themed-text";
 
@@ -7,7 +6,6 @@ type Props = {
   classNameContainer?: string;
   label?: string;
   classNameLabel?: string;
-  iconSource?: React.ComponentProps<typeof Image>["source"];
   onPress?: () => void;
   leftIcon?: React.ReactNode;
 };
@@ -17,7 +15,6 @@ const ThemeButton = ({
   label,
   classNameContainer,
   classNameLabel,
-  iconSource,
   leftIcon,
 }: Props) => {
   return (
