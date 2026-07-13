@@ -10,6 +10,7 @@ module.exports = {
         custom_neutral: "#E2E2E2",
         custom_danger: "#FF0000",
         custom_surface: "#EEEEEE",
+        custom_yellow: "#FFFF00",
       },
       fontFamily: {
         archivoRegular: ["ArchivoNarrow-Regular"],
