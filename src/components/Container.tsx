@@ -8,7 +8,7 @@ type Props = {
 };
 const Container = ({ children, className }: Props) => {
   return (
-    <SafeAreaView className={clsx("flex-1 w-full h-full", className)}>
+    <SafeAreaView className={clsx("flex-1 w-full h-full bg-white", className)}>
       {children}
     </SafeAreaView>
   );

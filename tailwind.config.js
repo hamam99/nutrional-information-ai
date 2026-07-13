@@ -11,6 +11,7 @@ module.exports = {
         custom_danger: "#FF0000",
         custom_surface: "#EEEEEE",
         custom_yellow: "#FFFF00",
+        custom_brown: "#FF9900",
       },
       fontFamily: {
         archivoRegular: ["ArchivoNarrow-Regular"],
