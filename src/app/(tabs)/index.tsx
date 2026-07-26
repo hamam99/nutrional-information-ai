@@ -14,9 +14,15 @@ import {
 } from "expo-image-picker";
 import { extractTextFromImage, isSupported } from "expo-text-extractor";
 import { useState } from "react";
+import { useScanStore } from "@/stores/use-scan-store";
+import { analyzeIngredients, NotFoodError } from "@/services/deepseek";
+import { useRouter } from "expo-router";
 
 export default function ScannerScreen() {
-  const [message, setMessage] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+  const router = useRouter();
+  const { setExtractedText, setAnalysisResult, reset, setNutritionImageUri } =
+    useScanStore();
 
   const onPickGallery = async () => {
     try {
@@ -26,11 +32,16 @@ export default function ScannerScreen() {
         return;
       }
 
-      const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
+      const result = await launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: false,
+      });
 
       if (!result.canceled) {
         const path = result.assets?.at(0)?.uri;
         await processImage(path);
+
+        if (path) setNutritionImageUri(path);
       }
     } catch (error) {
       console.log(error);
@@ -43,31 +54,55 @@ export default function ScannerScreen() {
       if (cameraPermissionResult.status !== PermissionStatus.GRANTED) {
         return;
       }
-
       const result = await launchCameraAsync({ mediaTypes: ["images"] });
-
       if (!result.canceled) {
         const path = result.assets?.at(0)?.uri;
         await processImage(path);
+        if (path) setNutritionImageUri(path);
       }
     } catch (error) {
       console.log(error);
     }
-    // setCameraPermission(cameraPermissionResult.status);
   };
 
   const processImage = async (path?: string) => {
     if (!path) return;
     if (!isSupported) {
+      setStatusMessage("Text extraction is not supported on this device.");
       return;
     }
 
     try {
+      reset();
+      setStatusMessage("Extracting text...");
       const extractedTexts = await extractTextFromImage(path);
-      console.log("extractedTexts", { extractedTexts });
+      const text = extractedTexts.join("\n");
+
+      if (!text.trim()) {
+        setStatusMessage("No text found in the image. Try a clearer photo.");
+        return;
+      }
+
+      setExtractedText(text);
+
+      setStatusMessage("Analyzing ingredients...");
+      const analysis = await analyzeIngredients(text);
+      setAnalysisResult(analysis);
+      console.log("analysis", analysis);
+
+      router.navigate("/product-analysis");
     } catch (error) {
-      console.log("extractedTexts", { error });
-    } finally {
+      console.log("processImage error", error);
+
+      if (error instanceof NotFoodError) {
+        setStatusMessage(`Not a food label. ${error.reason}`);
+      } else {
+        setStatusMessage(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Try again.",
+        );
+      }
     }
   };
 
@@ -95,6 +130,12 @@ export default function ScannerScreen() {
           label="Open Gallery"
           classNameContainer="bg-white "
         />
+
+        {statusMessage ? (
+          <ThemedText className="font-archivoRegular text-sm text-center text-custom_charcoal mt-4">
+            {statusMessage}
+          </ThemedText>
+        ) : null}
       </View>
     </Container>
   );
