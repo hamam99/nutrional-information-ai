@@ -1,26 +1,27 @@
+import type { IngredientsAnalysis } from '@/services/deepseek';
 import { create } from 'zustand';
 
 type ScanStore = {
   nutritionImageUri: string | null;
-  ingredientsImageUri: string | null;
-  extractedLines: string[];
+  extractedText: string;
+  analysisResult: IngredientsAnalysis | null;
   setNutritionImageUri: (uri: string | null) => void;
-  setIngredientsImageUri: (uri: string | null) => void;
-  setExtractedLines: (lines: string[]) => void;
+  setExtractedText: (text: string) => void;
+  setAnalysisResult: (result: IngredientsAnalysis | null) => void;
   reset: () => void;
 };
 
 export const useScanStore = create<ScanStore>((set) => ({
   nutritionImageUri: null,
-  ingredientsImageUri: null,
-  extractedLines: [],
+  extractedText: '',
+  analysisResult: null,
   setNutritionImageUri: (nutritionImageUri) => set({ nutritionImageUri }),
-  setIngredientsImageUri: (ingredientsImageUri) => set({ ingredientsImageUri }),
-  setExtractedLines: (extractedLines) => set({ extractedLines }),
+  setExtractedText: (extractedText) => set({ extractedText }),
+  setAnalysisResult: (analysisResult) => set({ analysisResult }),
   reset: () =>
     set({
       nutritionImageUri: null,
-      ingredientsImageUri: null,
-      extractedLines: [],
+      extractedText: '',
+      analysisResult: null,
     }),
 }));
