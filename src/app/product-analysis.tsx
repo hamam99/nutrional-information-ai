@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { FlatList, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useScanStore } from "@/stores/use-scan-store";
+import Header from "@/components/Header";
 
 const ProductAnalysis = () => {
   const analysisResult = useScanStore((s) => s.analysisResult);
@@ -28,10 +29,7 @@ const ProductAnalysis = () => {
     <ScrollView>
       <Container className="px-5 flex-1">
         <View className="gap-4 mt-4">
-          <ThemedText className="font-archivoBold text-center text-3xl">
-            INGREDIENT ANALYSIS
-          </ThemedText>
-          <View className="w-full h-[2px] bg-black" />
+          <Header title="INGREDIENT ANALYSIS" withBack />
         </View>
 
         {/* ── Summary ──────────────────────────────────────────────── */}
