@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, ToastAndroid, View } from "react-native";
 
 import Container from "@/components/Container";
 import { ThemedText } from "@/components/themed-text";
@@ -15,11 +15,15 @@ import {
 import { extractTextFromImage, isSupported } from "expo-text-extractor";
 import { useState } from "react";
 import { useScanStore } from "@/stores/use-scan-store";
+import { useHistoryStore } from "@/stores/use-history-store";
 import { analyzeIngredients, NotFoodError } from "@/services/deepseek";
 import { useRouter } from "expo-router";
+import BigLoading from "@/components/BigLoading";
 
 export default function ScannerScreen() {
+  const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+
   const router = useRouter();
   const { setExtractedText, setAnalysisResult, reset, setNutritionImageUri } =
     useScanStore();
@@ -68,76 +72,86 @@ export default function ScannerScreen() {
   const processImage = async (path?: string) => {
     if (!path) return;
     if (!isSupported) {
-      setStatusMessage("Text extraction is not supported on this device.");
+      ToastAndroid.showWithGravity(
+        "Text extraction is not supported on this device.",
+        ToastAndroid.BOTTOM,
+        ToastAndroid.LONG,
+      );
       return;
     }
 
     try {
+      setIsLoading(true);
       reset();
-      setStatusMessage("Extracting text...");
+
+      setStatusMessage("Extracting text from image...");
       const extractedTexts = await extractTextFromImage(path);
       const text = extractedTexts.join("\n");
 
       if (!text.trim()) {
-        setStatusMessage("No text found in the image. Try a clearer photo.");
+        setStatusMessage("No text found. Try a clearer photo.");
         return;
       }
 
       setExtractedText(text);
 
-      setStatusMessage("Analyzing ingredients...");
+      setStatusMessage("Analyzing ingredients with AI...");
       const analysis = await analyzeIngredients(text);
       setAnalysisResult(analysis);
-      console.log("analysis", analysis);
+      useHistoryStore.getState().addEntry(path, analysis);
 
       router.navigate("/product-analysis");
     } catch (error) {
       console.log("processImage error", error);
 
       if (error instanceof NotFoodError) {
-        setStatusMessage(`Not a food label. ${error.reason}`);
+        ToastAndroid.showWithGravity(
+          `Not a food label. ${error.reason}`,
+          ToastAndroid.BOTTOM,
+          ToastAndroid.SHORT,
+        );
       } else {
-        setStatusMessage(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Try again.",
+        ToastAndroid.showWithGravity(
+          "Something went wrong. Try again.",
+          ToastAndroid.BOTTOM,
+          ToastAndroid.SHORT,
         );
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <Container className="px-5 flex-1">
-      <View className="gap-4">
-        <ThemedText className="font-archivoBold  text-center text-3xl">
-          {`SCAN TO\nUNDERSTAND`}
-        </ThemedText>
-        <View className="w-full h-[2px] bg-black" />
-        <ThemedText className="font-archivoRegular text-custom_charcoal text-xs text-center">
-          ALIGN BARCODE OR INGREDIENT LABEL WITHIN FRAME
-        </ThemedText>
-      </View>
-
-      <View className="gap-10 flex-1 justify-center">
-        <ThemeButton
-          onPress={onTakePicture}
-          label="Open Camera"
-          classNameContainer="bg-custom_accent"
-        />
-
-        <ThemeButton
-          onPress={onPickGallery}
-          label="Open Gallery"
-          classNameContainer="bg-white "
-        />
-
-        {statusMessage ? (
-          <ThemedText className="font-archivoRegular text-sm text-center text-custom_charcoal mt-4">
-            {statusMessage}
+    <View className="relative flex-1">
+      <Container className="px-5 flex-1">
+        <View className="gap-4">
+          <ThemedText className="font-archivoBold  text-center text-3xl">
+            {`SCAN TO\nUNDERSTAND`}
           </ThemedText>
-        ) : null}
-      </View>
-    </Container>
+          <View className="w-full h-[2px] bg-black" />
+          <ThemedText className="font-archivoRegular text-custom_charcoal text-xs text-center">
+            ALIGN BARCODE OR INGREDIENT LABEL WITHIN FRAME
+          </ThemedText>
+        </View>
+
+        <View className="gap-10 flex-1 justify-center">
+          <ThemeButton
+            onPress={onTakePicture}
+            label="Open Camera"
+            classNameContainer="bg-custom_accent"
+          />
+
+          <ThemeButton
+            onPress={onPickGallery}
+            label="Open Gallery"
+            classNameContainer="bg-white "
+          />
+        </View>
+      </Container>
+
+      <BigLoading show={isLoading} message={statusMessage} />
+    </View>
   );
 }
 
