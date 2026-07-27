@@ -5,14 +5,16 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type HistoryEntry = {
   id: string;
+  createdAt: string; // ISO string
   imageUri: string;
   analysisResult: IngredientsAnalysis;
-  createdAt: string; // ISO string
+  dietaryPrefs: string[];
+  healthConditions: string[];
 };
 
 type HistoryStore = {
   entries: HistoryEntry[];
-  addEntry: (imageUri: string, analysisResult: IngredientsAnalysis) => void;
+  addEntry: (entry: Omit<HistoryEntry, 'id' | 'createdAt'>) => void;
   removeEntry: (id: string) => void;
   clearAll: () => void;
 };
@@ -27,13 +29,12 @@ export const useHistoryStore = create<HistoryStore>()(
     (set) => ({
       entries: [],
 
-      addEntry: (imageUri, analysisResult) =>
+      addEntry: (entry) =>
         set((state) => ({
           entries: [
             {
+              ...entry,
               id: generateId(),
-              imageUri,
-              analysisResult,
               createdAt: new Date().toISOString(),
             },
             ...state.entries,
