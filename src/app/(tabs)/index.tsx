@@ -19,15 +19,28 @@ import { useHistoryStore } from "@/stores/use-history-store";
 import { analyzeIngredients, NotFoodError } from "@/services/deepseek";
 import { useRouter } from "expo-router";
 import BigLoading from "@/components/BigLoading";
+import { useProfileStore } from "@/stores/use-profile-store";
 
 export default function ScannerScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   const router = useRouter();
-  const { setExtractedText, setAnalysisResult, reset, setNutritionImageUri } =
-    useScanStore();
+  const {
+    setExtractedText,
+    setAnalysisResult,
+    reset,
+    setNutritionImageUri,
+    setDietaryPrefs,
+    setHealthConditions,
+  } = useScanStore();
 
+  const { dietaryPrefs, healthConditions } = useProfileStore((state) => state);
+
+  console.log("scan", {
+    healthConditions,
+    dietaryPrefs,
+  });
   const onPickGallery = async () => {
     try {
       const cameraPermissionResult =
@@ -93,12 +106,23 @@ export default function ScannerScreen() {
         return;
       }
 
-      setExtractedText(text);
-
       setStatusMessage("Analyzing ingredients with AI...");
-      const analysis = await analyzeIngredients(text);
+      const analysis = await analyzeIngredients({
+        ingredientsText: text,
+        healthConditions,
+        dietaryPrefs,
+      });
       setAnalysisResult(analysis);
-      useHistoryStore.getState().addEntry(path, analysis);
+      setExtractedText(text);
+      setDietaryPrefs(dietaryPrefs);
+      setHealthConditions(healthConditions);
+
+      useHistoryStore.getState().addEntry({
+        imageUri: path,
+        analysisResult: analysis,
+        dietaryPrefs,
+        healthConditions,
+      });
 
       router.navigate("/product-analysis");
     } catch (error) {

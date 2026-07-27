@@ -1,40 +1,37 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-
-export type DietaryPref =
-  | 'vegan'
-  | 'vegetarian'
-  | 'pescatarian'
-  | 'keto'
-  | 'paleo'
-  | 'gluten-free'
-  | 'dairy-free'
-  | 'low-sodium'
-  | 'low-sugar';
-
-export type HealthConditionKey = 'diabetes' | 'nut_allergy' | 'hypertension' | 'celiac' | 'lactose_intolerance' | 'high_cholesterol';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 type ProfileStore = {
-  dietaryPrefs: DietaryPref[];
-  healthConditions: HealthConditionKey[];
-  toggleDietaryPref: (pref: DietaryPref) => void;
-  toggleHealthCondition: (key: HealthConditionKey) => void;
+  dietaryPrefs: string[];
+  healthConditions: string[];
+  toggleDietaryPref: (label: string) => void;
+  toggleHealthCondition: (label: string) => void;
 };
 
-export const useProfileStore = create<ProfileStore>((set) => ({
-  dietaryPrefs: [],
-  healthConditions: [],
+export const useProfileStore = create<ProfileStore>()(
+  persist(
+    (set) => ({
+      dietaryPrefs: [],
+      healthConditions: [],
 
-  toggleDietaryPref: (pref) =>
-    set((state) => ({
-      dietaryPrefs: state.dietaryPrefs.includes(pref)
-        ? state.dietaryPrefs.filter((p) => p !== pref)
-        : [...state.dietaryPrefs, pref],
-    })),
+      toggleDietaryPref: (label) =>
+        set((state) => ({
+          dietaryPrefs: state.dietaryPrefs.includes(label)
+            ? state.dietaryPrefs.filter((p) => p !== label)
+            : [...state.dietaryPrefs, label],
+        })),
 
-  toggleHealthCondition: (key) =>
-    set((state) => ({
-      healthConditions: state.healthConditions.includes(key)
-        ? state.healthConditions.filter((c) => c !== key)
-        : [...state.healthConditions, key],
-    })),
-}));
+      toggleHealthCondition: (label) =>
+        set((state) => ({
+          healthConditions: state.healthConditions.includes(label)
+            ? state.healthConditions.filter((c) => c !== label)
+            : [...state.healthConditions, label],
+        })),
+    }),
+    {
+      name: 'nutriscan-profile',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);

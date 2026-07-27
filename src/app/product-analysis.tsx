@@ -7,10 +7,16 @@ import { useScanStore } from "@/stores/use-scan-store";
 import Header from "@/components/Header";
 import NeoCard from "@/components/NeoCard";
 import getRiskGrade from "@/utilities/getRiskGrade";
+import Chip from "@/components/ChipGroup";
 
 const ProductAnalysis = () => {
-  const analysisResult = useScanStore((s) => s.analysisResult);
+  const { analysisResult, dietaryPrefs, healthConditions, nutritionImageUri } =
+    useScanStore((s) => s);
 
+  console.log("ProductAnalysis", {
+    healthConditions,
+    dietaryPrefs,
+  });
   if (!analysisResult) {
     return (
       <Container className="px-5 flex-1 justify-center items-center gap-4">
@@ -25,8 +31,6 @@ const ProductAnalysis = () => {
   }
 
   const { ingredients, summary, personalized_advice } = analysisResult;
-  const nutritionImageUri = useScanStore((s) => s.nutritionImageUri);
-
   const grade = getRiskGrade(analysisResult.ingredients);
 
   return (
@@ -60,10 +64,41 @@ const ProductAnalysis = () => {
           </NeoCard>
         ) : null}
 
+        {healthConditions.length > 0 ? (
+          <NeoCard>
+            <ThemedText className="font-archivoRegular text-xl font-bold">
+              HEALTH CONDITIONS
+            </ThemedText>
+
+            <View className="flex-row flex-wrap gap-3">
+              {healthConditions.map((label) => {
+                return (
+                  <Chip label={label} isActive={false} disabled key={label} />
+                );
+              })}
+            </View>
+          </NeoCard>
+        ) : null}
+
+        {dietaryPrefs.length > 0 ? (
+          <NeoCard>
+            <ThemedText className="font-archivoRegular text-xl font-bold">
+              DIETARY PREFERENCES
+            </ThemedText>
+
+            <View className="flex-row flex-wrap gap-3">
+              {dietaryPrefs.map((label) => {
+                return (
+                  <Chip label={label} isActive={false} disabled key={label} />
+                );
+              })}
+            </View>
+          </NeoCard>
+        ) : null}
         {/* ── Summary ─────────────────────────────────────────────── */}
         {summary ? (
           <NeoCard>
-            <ThemedText className="font-archivoRegular text-xl">
+            <ThemedText className="font-archivoRegular text-xl font-bold">
               SUMMARY
             </ThemedText>
 
@@ -77,12 +112,7 @@ const ProductAnalysis = () => {
         {personalized_advice ? (
           <NeoCard>
             <View className="flex-row gap-2 items-center mb-2">
-              <Image
-                style={{ width: 15, height: 20 }}
-                source={require("@/assets/images/bulb.png")}
-                contentFit="fill"
-              />
-              <ThemedText className="font-archivoRegular text-xl">
+              <ThemedText className="font-archivoRegular text-xl font-bold">
                 PERSONALIZED ADVICE
               </ThemedText>
             </View>

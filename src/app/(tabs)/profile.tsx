@@ -1,14 +1,10 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import Container from "@/components/Container";
 import { ThemedText } from "@/components/themed-text";
 import { Image } from "expo-image";
-import {
-  DietaryPref,
-  HealthConditionKey,
-  useProfileStore,
-} from "@/stores/use-profile-store";
+import { useProfileStore } from "@/stores/use-profile-store";
 import Header from "@/components/Header";
-import ThemeButton from "@/components/ThemeButton";
+import Chip from "@/components/ChipGroup";
 
 // ─── Shared chip group ───────────────────────────────────────────────────
 
@@ -17,27 +13,21 @@ function ChipGroup({
   selected,
   onToggle,
 }: {
-  options: { key: string; label: string }[];
+  options: string[];
   selected: string[];
-  onToggle: (key: any) => void;
+  onToggle: (label: string) => void;
 }) {
   return (
     <View className="flex-row flex-wrap gap-3">
-      {options.map(({ key, label }) => {
-        const active = selected.includes(key);
+      {options.map((label) => {
+        const active = selected.includes(label);
         return (
-          <TouchableOpacity
-            key={key}
-            onPress={() => onToggle(key)}
-            className={`px-2 py-2 border-[3px] border-black ${
-              active ? "bg-custom_accent" : "bg-white"
-            }`}
-            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-          >
-            <ThemedText className="font-jetBrainsMonoBold text-sm uppercase text-center">
-              {label}
-            </ThemedText>
-          </TouchableOpacity>
+          <Chip
+            label={label}
+            isActive={active}
+            onPress={() => onToggle(label)}
+            key={label}
+          />
         );
       })}
     </View>
@@ -46,25 +36,25 @@ function ChipGroup({
 
 // ─── Options ─────────────────────────────────────────────────────────────
 
-const DIETARY_OPTIONS: { key: DietaryPref; label: string }[] = [
-  { key: "vegan", label: "VEGAN" },
-  { key: "vegetarian", label: "VEGETARIAN" },
-  { key: "pescatarian", label: "PESCATARIAN" },
-  { key: "keto", label: "KETO" },
-  { key: "paleo", label: "PALEO" },
-  { key: "gluten-free", label: "GLUTEN-FREE" },
-  { key: "dairy-free", label: "DAIRY-FREE" },
-  { key: "low-sodium", label: "LOW SODIUM" },
-  { key: "low-sugar", label: "LOW SUGAR" },
+const DIETARY_OPTIONS = [
+  "VEGAN",
+  "VEGETARIAN",
+  "PESCATARIAN",
+  "KETO",
+  "PALEO",
+  "GLUTEN-FREE",
+  "DAIRY-FREE",
+  "LOW SODIUM",
+  "LOW SUGAR",
 ];
 
-const HEALTH_OPTIONS: { key: HealthConditionKey; label: string }[] = [
-  { key: "diabetes", label: "DIABETES" },
-  { key: "nut_allergy", label: "NUT ALLERGY" },
-  { key: "celiac", label: "CELIAC" },
-  { key: "lactose_intolerance", label: "LACTOSE INTOL." },
-  { key: "hypertension", label: "HYPERTENSION" },
-  { key: "high_cholesterol", label: "HIGH CHOLESTEROL" },
+const HEALTH_OPTIONS = [
+  "DIABETES",
+  "NUT ALLERGY",
+  "CELIAC",
+  "LACTOSE INTOL",
+  "HYPERTENSION",
+  "HIGH CHOLESTEROL",
 ];
 
 // ─── Profile screen ──────────────────────────────────────────────────────
@@ -77,7 +67,6 @@ export default function ProfileScreen() {
 
   return (
     <Container>
-      {/* ── Title ─────────────────────────────────────────────── */}
       <View className="gap-4 px-6">
         <Header title="YOUR PROFILE" />
       </View>
