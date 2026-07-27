@@ -76,23 +76,18 @@ export default function ProfileScreen() {
   const toggleHealthCondition = useProfileStore((s) => s.toggleHealthCondition);
 
   return (
-    <Container className="bg-[#F9F9F9]">
+    <Container>
+      {/* ── Title ─────────────────────────────────────────────── */}
+      <View className="gap-4 px-6">
+        <Header title="YOUR PROFILE" />
+      </View>
+
       <ScrollView
-        className="flex-1"
-        contentContainerStyle={{
-          paddingHorizontal: 24,
-          paddingTop: 40,
-          paddingBottom: 64,
-        }}
+        className="flex-1 px-6 mb-16"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Title ─────────────────────────────────────────────── */}
-        <View className="gap-4 mb-16">
-          <Header title="YOUR PROFILE" />
-        </View>
-
         {/* ── Dietary prefs ─────────────────────────────────────── */}
-        <View className="gap-6 mb-16">
+        <View className="gap-6 mt-16">
           <View className="flex-row items-center gap-2 pb-2 border-b-[3px] border-black">
             <Image
               source={require("@/assets/images/icon-dietary.svg")}
@@ -111,7 +106,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* ── Health conditions ─────────────────────────────────── */}
-        <View className="gap-6 mb-16">
+        <View className="gap-6 mt-16">
           <View className="flex-row items-center gap-2 pb-2 border-b-[3px] border-black">
             <Image
               source={require("@/assets/images/icon-health.svg")}

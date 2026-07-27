@@ -27,7 +27,7 @@ const HistoryScreen = () => {
   };
   const renderItem = ({ item }: { item: HistoryEntry }) => (
     <TouchableOpacity
-      className="w-full py-2 flex-row gap-2"
+      className="w-full py-2 flex-row gap-2 "
       style={{
         width: "100%",
       }}
@@ -49,7 +49,9 @@ const HistoryScreen = () => {
 
   return (
     <Container className="gap-1">
-      <Header title="HISTORY" />
+      <View className="gap-4 px-6">
+        <Header title="HISTORY" />
+      </View>
       <FlatList
         data={entries}
         renderItem={renderItem}
