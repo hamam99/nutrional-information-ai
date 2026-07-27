@@ -7,6 +7,10 @@ Scan food product labels with your camera and get instant AI-powered ingredient 
 - [Bun](https://bun.sh) (package manager)
 - [Expo Go](https://expo.dev/go) app on your phone, or an Android/iOS simulator
 
+## Figma
+
+- [Figma](https://www.figma.com/design/3LkKAEzDLxSyHU4RHzZLhF/nutriscan-ai?node-id=0-1&t=snO3QaPdkSaekVOb-1) (Design app)
+
 ## Getting started
 
 ```bash
