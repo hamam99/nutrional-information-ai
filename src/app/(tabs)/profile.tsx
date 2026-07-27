@@ -128,19 +128,6 @@ export default function ProfileScreen() {
             onToggle={toggleHealthCondition}
           />
         </View>
-
-        {/* ── Save button ───────────────────────────────────────── */}
-
-        <ThemeButton
-          label="SAVE PROFILE"
-          leftIcon={
-            <Image
-              source={require("@/assets/images/icon-save.svg")}
-              style={{ width: 24, height: 24 }}
-              contentFit="contain"
-            />
-          }
-        />
       </ScrollView>
     </Container>
   );
