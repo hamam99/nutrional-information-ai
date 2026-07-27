@@ -6,6 +6,7 @@ import { Image } from "expo-image";
 import { useScanStore } from "@/stores/use-scan-store";
 import Header from "@/components/Header";
 import NeoCard from "@/components/NeoCard";
+import getRiskGrade from "@/utilities/getRiskGrade";
 
 const ProductAnalysis = () => {
   const analysisResult = useScanStore((s) => s.analysisResult);
@@ -26,12 +27,28 @@ const ProductAnalysis = () => {
   const { ingredients, summary, personalized_advice } = analysisResult;
   const nutritionImageUri = useScanStore((s) => s.nutritionImageUri);
 
+  const grade = getRiskGrade(analysisResult.ingredients);
+
   return (
     <Container className="px-5 flex-1">
-      <View className="gap-4 mt-4">
+      <View className="gap-4 mt-4 mb-4">
         <Header title="INGREDIENT ANALYSIS" withBack />
       </View>
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View className="items-center justify-center">
+          <View
+            className="w-[80px] h-[80px] items-center justify-center rounded-lg"
+            style={{ backgroundColor: grade.color }}
+          >
+            <ThemedText
+              className="font-archivoBold text-[60px] text-center"
+              style={{ color: grade.color === "#39FF14" ? "#000" : "#FFF" }}
+            >
+              {grade.letter}
+            </ThemedText>
+          </View>
+        </View>
+
         {/* ── Product image ───────────────────────────────────────── */}
         {nutritionImageUri ? (
           <NeoCard className="items-center">
@@ -46,6 +63,10 @@ const ProductAnalysis = () => {
         {/* ── Summary ─────────────────────────────────────────────── */}
         {summary ? (
           <NeoCard>
+            <ThemedText className="font-archivoRegular text-xl">
+              SUMMARY
+            </ThemedText>
+
             <ThemedText className="font-archivoRegular text-[14px]">
               {summary}
             </ThemedText>
