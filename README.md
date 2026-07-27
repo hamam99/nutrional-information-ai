@@ -1,56 +1,101 @@
-# Welcome to your Expo app 👋
+# NutriScan AI
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Scan food product labels with your camera and get instant AI-powered ingredient analysis. Powered by [DeepSeek](https://deepseek.com) and built with [Expo](https://expo.dev) SDK 56.
 
-## Get started
+## Prerequisites
 
-1. Install dependencies
+- [Bun](https://bun.sh) (package manager)
+- [Expo Go](https://expo.dev/go) app on your phone, or an Android/iOS simulator
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+# 1. Install dependencies
+bun install
+
+# 2. Set your DeepSeek API key
+cp .env.example .env
+# Edit .env and replace the placeholder with your real key
+
+# 3. Start the dev server
+bun start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with Expo Go, or press `a` for Android emulator / `i` for iOS simulator.
 
-### Other setup steps
+## DeepSeek API key
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+The app calls DeepSeek to analyze food ingredient lists.
 
-## Learn more
+1. Get an API key at [platform.deepseek.com](https://platform.deepseek.com)
+2. Open `.env` and set:
+   ```
+   EXPO_PUBLIC_DEEPSEEK_API_KEY=sk-your-key-here
+   ```
+3. Restart the dev server for the change to take effect
 
-To learn more about developing your project with Expo, look at the following resources:
+> ⚠️ `EXPO_PUBLIC_` variables are bundled into the app. Do not commit `.env` to version control (it's already in `.gitignore`).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project structure
 
-## Join the community
+```
+src/
+  app/                         # Expo Router file-based routes
+    _layout.tsx                 # Root layout (Stack navigator)
+    (tabs)/
+      _layout.tsx               # Tab bar (Scanner, History, Profile)
+      index.tsx                 # Scanner screen — camera / gallery pick
+      history.tsx               # Scan history with persistent storage
+      profile.tsx               # User profile
+    product-analysis.tsx        # Full-screen ingredient analysis overlay
+  components/                   # Reusable UI components
+    BigLoading.tsx              # Full-screen loading overlay
+    Container.tsx               # Page wrapper
+    ThemeButton.tsx             # Styled button with shadow
+    themed-text.tsx             # Typed text with font support
+    ...
+  services/
+    deepseek.ts                 # DeepSeek API client (validate + analyze)
+  stores/
+    use-scan-store.ts           # Current scan state (image, text, result)
+    use-history-store.ts        # Persistent scan history (AsyncStorage)
+  constants/
+    env.ts                      # Typed env variable accessor
+    theme.ts                    # Colors, spacing tokens
+  hooks/                        # Custom React hooks (theme, color scheme)
+  assets/                       # Fonts, images, icons
+```
 
-Join our community of developers creating universal apps.
+### Data flow
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+Scanner screen                DeepSeek API                   Analysis screen
+─────────────                 ────────────                   ───────────────
+Camera/Gallery → OCR text ──→ analyzeIngredients() ──→ ingredient breakdown
+                                    │                        (overlay)
+                                    └──→ History store (persisted)
+```
+
+## Scripts
+
+| Command           | Description              |
+| ----------------- | ------------------------ |
+| `bun start`       | Start Expo dev server    |
+| `bun run android` | Build and run on Android |
+| `bun run ios`     | Build and run on iOS     |
+| `bun run web`     | Start web version        |
+| `bun run lint`    | Run ESLint               |
+
+## Tech stack
+
+- **Framework:** Expo SDK 56 + React Native 0.85
+- **Routing:** expo-router (file-based, typed routes)
+- **State:** Zustand (in-memory + AsyncStorage persistence)
+- **Styling:** NativeWind (Tailwind CSS for React Native)
+- **AI:** DeepSeek API (OpenAI-compatible chat completions)
+- **OCR:** expo-text-extractor
+- **Package manager:** Bun
+
+## License
+
+MIT
