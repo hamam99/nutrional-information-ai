@@ -5,6 +5,7 @@ import { FlatList, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useScanStore } from "@/stores/use-scan-store";
 import Header from "@/components/Header";
+import NeoCard from "@/components/NeoCard";
 
 const ProductAnalysis = () => {
   const analysisResult = useScanStore((s) => s.analysisResult);
@@ -23,45 +24,38 @@ const ProductAnalysis = () => {
   }
 
   const { ingredients, summary, personalized_advice } = analysisResult;
-  const { nutritionImageUri } = useScanStore((state) => state);
+  const nutritionImageUri = useScanStore((s) => s.nutritionImageUri);
 
   return (
-    <ScrollView>
-      <Container className="px-5 flex-1">
-        <View className="gap-4 mt-4">
-          <Header title="INGREDIENT ANALYSIS" withBack />
-        </View>
-
-        {/* ── Summary ──────────────────────────────────────────────── */}
-
+    <Container className="px-5 flex-1">
+      <View className="gap-4 mt-4">
+        <Header title="INGREDIENT ANALYSIS" withBack />
+      </View>
+      <ScrollView>
+        {/* ── Product image ───────────────────────────────────────── */}
         {nutritionImageUri ? (
-          <View className="p-4 mt-4 border border-gray-300 rounded-md items-center">
+          <NeoCard className="items-center">
             <Image
-              source={{
-                uri: nutritionImageUri,
-              }}
-              className="w-auto h-auto"
+              source={{ uri: nutritionImageUri }}
+              style={{ width: 250, height: 250 }}
               contentFit="cover"
-              style={{
-                width: 250,
-                height: 250,
-              }}
             />
-          </View>
+          </NeoCard>
         ) : null}
 
+        {/* ── Summary ─────────────────────────────────────────────── */}
         {summary ? (
-          <View className="p-4 mt-4 border border-gray-300 rounded-md">
+          <NeoCard>
             <ThemedText className="font-archivoRegular text-[14px]">
               {summary}
             </ThemedText>
-          </View>
+          </NeoCard>
         ) : null}
 
-        {/* ── Personalized advice ──────────────────────────────────── */}
+        {/* ── Personalized advice ─────────────────────────────────── */}
         {personalized_advice ? (
-          <View className="p-4 mt-4 border border-gray-300 rounded-md gap-2">
-            <View className="flex flex-row gap-2 items-center">
+          <NeoCard>
+            <View className="flex-row gap-2 items-center mb-2">
               <Image
                 style={{ width: 15, height: 20 }}
                 source={require("@/assets/images/bulb.png")}
@@ -71,22 +65,22 @@ const ProductAnalysis = () => {
                 PERSONALIZED ADVICE
               </ThemedText>
             </View>
-            <ThemedText className="font-archivoRegular text-[14px] text-left p-2 bg-white">
+            <ThemedText className="font-archivoRegular text-[14px]">
               {personalized_advice}
             </ThemedText>
-          </View>
+          </NeoCard>
         ) : null}
 
-        {/* ── Ingredients breakdown ────────────────────────────────── */}
-        <View className="bg-white p-6 gap-2 mt-4 border border-gray-300 rounded-md">
-          <ThemedText className="font-archivoBold text-2xl underline">
+        {/* ── Ingredients breakdown ───────────────────────────────── */}
+        <NeoCard>
+          <ThemedText className="font-archivoBold text-2xl underline mb-4">
             INGREDIENTS BREAKDOWN
           </ThemedText>
           <FlatList
             scrollEnabled={false}
             data={ingredients}
             renderItem={({ item }) => (
-              <View className="flex flex-row gap-3 items-center">
+              <View className="flex-row gap-3 items-center">
                 <View className="flex-1">
                   <ThemedText className="font-archivoBold text-[14px] text-left">
                     {item.name}
@@ -117,9 +111,9 @@ const ProductAnalysis = () => {
             keyExtractor={(item) => item.name}
             contentContainerStyle={{ gap: 8 }}
           />
-        </View>
-      </Container>
-    </ScrollView>
+        </NeoCard>
+      </ScrollView>
+    </Container>
   );
 };
 
