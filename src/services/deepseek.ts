@@ -60,26 +60,52 @@ export class NotFoodError extends Error {
   }
 }
 
+type AnalyzeIngredientsProps = {
+  ingredientsText: string;
+  healthConditions?: string[];
+  dietaryPrefs?: string[];
+};
+
 export async function analyzeIngredients(
-  ingredientsText: string,
-  healthCondition?: string[],
+  props: AnalyzeIngredientsProps,
 ): Promise<IngredientsAnalysis> {
-  const healthNote = healthCondition?.length
-    ? ` User health: ${healthCondition.join(", ")}.`
+  const { ingredientsText, healthConditions, dietaryPrefs } = props;
+
+  const constraints: string[] = [];
+
+  if (dietaryPrefs?.length) {
+    constraints.push(
+      `Dietary restrictions: ${dietaryPrefs.join(", ")}. Flag any ingredients that violate these as RISK.`,
+    );
+  }
+
+  if (healthConditions?.length) {
+    constraints.push(
+      `Health conditions: ${healthConditions.join(", ")}. Flag risky ingredients as RISK and tailor personalized_advice.`,
+    );
+  }
+
+  const constraintsNote = constraints.length
+    ? `\nUser context:\n${constraints.join("\n")}`
     : "";
 
   const systemPrompt =
-    `Analyze this OCR-extracted text. If NOT a food label, return {"error":"NOT_FOOD","reason":"..."}.` +
-    ` Otherwise return: {"ingredients":[{"name":"...","notes":"...","status":"SAFE|MODERATE|RISK"}],"summary":"...","personalized_advice":"..."}.` +
-    ` SAFE=harmless, MODERATE=watch intake, RISK=controversial/banned.${healthNote}`;
+    `Analyze this OCR-extracted text from a food product photo. It may contain OCR errors (e.g. "Sug4r" for "Sugar", merged words, missing spaces) — interpret garbled text as real ingredient names. Ignore non-ingredient noise like barcodes and marketing phrases.` +
+    `\nIf NOT a food label, return ONLY {"error":"NOT_FOOD","reason":"one sentence why"}.` +
+    `\nIf it IS a food label, return ONLY this JSON:` +
+    `\n{"ingredients":[{"name":"Ingredient name","notes":"one sentence about risk/relevance","status":"SAFE|MODERATE|RISK"}],"summary":"one-sentence overall verdict mentioning the biggest red flag if any","personalized_advice":"one sentence of actionable advice"}` +
+    `\nStatus rules:` +
+    `\n- SAFE: water, vitamins, minerals, natural extracts, generally recognized as safe` +
+    `\n- MODERATE: sugar, salt, saturated fats, preservatives (sodium benzoate, sorbates), artificial sweeteners, processed oils` +
+    `\n- RISK: artificial colors (Red 40, Yellow 5), BHA, BHT, trans fats, high-fructose corn syrup, ingredients banned in some countries. If a dietary restriction or health condition makes an ingredient dangerous (e.g. whey for vegan, sugar for diabetes), mark it RISK.${constraintsNote}`;
 
   const raw = await callApi(
     [
       { role: "system", content: systemPrompt },
-      { role: "user", content: ingredientsText.slice(0, 1000) },
+      { role: "user", content: ingredientsText.slice(0, 10000) },
     ],
-    0,    // temperature 0 = deterministic, fastest
-    500,  // max 500 tokens, enough for ~10 ingredients
+    0,
+    500,
   );
 
   const json = raw.replace(/```json|```/g, "").trim();
