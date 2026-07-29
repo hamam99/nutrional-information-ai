@@ -13,10 +13,6 @@ const ProductAnalysis = () => {
   const { analysisResult, dietaryPrefs, healthConditions, nutritionImageUri } =
     useScanStore((s) => s);
 
-  console.log("ProductAnalysis", {
-    healthConditions,
-    dietaryPrefs,
-  });
   if (!analysisResult) {
     return (
       <Container className="px-5 flex-1 justify-center items-center gap-4">

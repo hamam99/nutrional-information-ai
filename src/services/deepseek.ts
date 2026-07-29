@@ -115,5 +115,6 @@ export async function analyzeIngredients(
     throw new NotFoodError(parsed.reason ?? "Not a food label.");
   }
 
+
   return parsed as IngredientsAnalysis;
 }

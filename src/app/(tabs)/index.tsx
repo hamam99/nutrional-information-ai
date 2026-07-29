@@ -37,10 +37,6 @@ export default function ScannerScreen() {
 
   const { dietaryPrefs, healthConditions } = useProfileStore((state) => state);
 
-  console.log("scan", {
-    healthConditions,
-    dietaryPrefs,
-  });
   const onPickGallery = async () => {
     try {
       const cameraPermissionResult =
