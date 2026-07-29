@@ -31,14 +31,40 @@ Scan the QR code with Expo Go, or press `a` for Android emulator / `i` for iOS s
 
 The app calls DeepSeek to analyze food ingredient lists.
 
+### Setup
+
 1. Get an API key at [platform.deepseek.com](https://platform.deepseek.com)
 2. Open `.env` and set:
    ```
    EXPO_PUBLIC_DEEPSEEK_API_KEY=sk-your-key-here
    ```
-3. Restart the dev server for the change to take effect
+3. Restart the dev server (`bun start`) for the change to take effect
 
-> ⚠️ `EXPO_PUBLIC_` variables are bundled into the app. Do not commit `.env` to version control (it's already in `.gitignore`).
+### Changing your key
+
+Edit the `EXPO_PUBLIC_DEEPSEEK_API_KEY` value in `.env`, then restart the dev server. The new key takes effect on the next API call.
+
+### Rotating a compromised key
+
+If your key was accidentally committed or exposed:
+
+1. Go to [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)
+2. Revoke the old key immediately
+3. Generate a new key
+4. Update `.env` with the new key
+5. Restart the server
+
+> ⚠️ **Security note:** `EXPO_PUBLIC_` variables are inlined into the app bundle at build time. Anyone who extracts the APK/IPA can read your key. For production use, move the API call behind a backend proxy:
+>
+> ```
+> App → your-server.com/api/analyze → DeepSeek (server holds the key)
+> ```
+>
+> A free [Cloudflare Worker](https://workers.cloudflare.com) or [Vercel edge function](https://vercel.com/docs/functions) is enough. The app never sees the real key, and you can add rate limiting and usage monitoring.
+>
+> See `src/services/deepseek.ts` — replace the `fetch` call with a call to your proxy URL.
+>
+> Never commit `.env` to version control (already in `.gitignore`).
 
 ## Project structure
 
@@ -79,6 +105,16 @@ Camera/Gallery → OCR text ──→ analyzeIngredients() ──→ ingredient 
                                     │                        (overlay)
                                     └──→ History store (persisted)
 ```
+
+## Screenshots
+
+| Scanner                                | History                                | Profile                                |
+| -------------------------------------- | -------------------------------------- | -------------------------------------- |
+| ![Scanner](screenshots/01-scanner.png) | ![History](screenshots/02-history.png) | ![Profile](screenshots/03-profile.png) |
+
+| Analysis                                 | Ingredients                                 |
+| ---------------------------------------- | ------------------------------------------- |
+| ![Analysis](screenshots/04-analysis.png) | ![Ingredients](screenshots/05-analysis.png) |
 
 ## Scripts
 
